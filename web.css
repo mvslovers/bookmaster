@@ -47,7 +47,8 @@ figure { margin: 2rem 0; border-top: 1px solid var(--ink); border-bottom: 1px so
 figure > p:last-child { text-align: center; font-size: .9rem; color: var(--muted); margin: .5rem 0 0; }
 figure:has(> table) { border: 0; padding: 0; } figure:has(> table) > p:last-child { text-align: left; order: -1; }
 table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: .5rem 0; }
-tr:first-child td { font-family: 'IBM Plex Sans', sans-serif; font-weight: bold; font-size: .85rem; border-top: 2px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+thead th, table:not(:has(thead)) tr:first-child td { font-family: 'IBM Plex Sans', sans-serif; font-weight: bold; font-size: .85rem; border-top: 2px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+th { padding: .45rem .6rem; vertical-align: top; text-align: left; }
 td { padding: .45rem .6rem; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
 dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .5rem 1.25rem; } dt { font-weight: bold; } dd { margin: 0; }
 dl.index { display: block; columns: 2; } dl.index dt { font-weight: normal; margin-top: .35rem; } dl.index dd { margin-left: 1.2rem; font-size: .88rem; }
