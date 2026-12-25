@@ -42,8 +42,13 @@
 
 // A command, keyword or option as it is typed: bold monospace.
 // Both are boxed: a line must not break after the "--" of a long option.
+// A longer text in cmd (a message, say) may break at its spaces, so it does
+// not run over the margin; each word stays in a box of its own.
 #let cmd(x) = context if _web() { html.elem("code", attrs: (class: "cmd"), x) } else {
-  box(text(font: mono-font, weight: "bold", size: 0.88em, hyphenate: false, x)) }
+  let t(s) = text(font: mono-font, weight: "bold", size: 0.88em, hyphenate: false, s)
+  if type(x) == str and x.len() > 24 and x.contains(" ") {
+    x.split(" ").map(w => box(t(w))).join(t(" "))
+  } else { box(t(x)) } }
 // A variable the reader supplies: italic monospace.
 #let var(x) = context if _web() { html.elem("var", x) } else {
   box(text(font: mono-font, style: "italic", size: 0.88em, hyphenate: false, x)) }
