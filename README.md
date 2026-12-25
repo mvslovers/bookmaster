@@ -74,7 +74,7 @@ Add this repository as a submodule beside the book sources, for example
 | Call | Gives |
 |---|---|
 | `= Title` / `==` / `===` | chapter (new right-hand page, heavy rule), section (hairline), subsection |
-| `cmd("-o")`, `var("file")` | a command or option as typed (bold mono; in print, a text over 24 characters may break at its spaces), a variable (italic mono) |
+| `cmd("-o")`, `var("file")` | a command or option as typed (bold mono; in print, a text over 24 bytes may break at its spaces), a variable (italic mono) |
 | `fig(caption: [...])[...]` | a figure: rules above and below, "Figure n." caption underneath |
 | `tab(caption: [...])[table(...)]` | a table, "Table n." caption on top |
 | `code(src, numbers: true)` | a program source or listing, optionally with line numbers |
