@@ -44,11 +44,15 @@
 // Both are boxed: a line must not break after the "--" of a long option.
 // A longer text in cmd (a message, say) may break at its spaces, so it does
 // not run over the margin; each word stays in a box of its own.
-#let cmd(x) = context if _web() { html.elem("code", attrs: (class: "cmd"), x) } else {
-  let t(s) = text(font: mono-font, weight: "bold", size: 0.88em, hyphenate: false, s)
-  if type(x) == str and x.len() > 24 and x.contains(" ") {
-    x.split(" ").map(w => box(t(w))).join(t(" "))
-  } else { box(t(x)) } }
+// A line break in the source of the string counts as a blank, as in running
+// text; otherwise it would end up inside one of the words.
+#let cmd(x) = {
+  let x = if type(x) == str { x.replace(regex(" *\n *"), " ") } else { x }
+  context if _web() { html.elem("code", attrs: (class: "cmd"), x) } else {
+    let t(s) = text(font: mono-font, weight: "bold", size: 0.88em, hyphenate: false, s)
+    if type(x) == str and x.len() > 24 and x.contains(" ") {
+      x.split(" ").map(w => box(t(w))).join(t(" "))
+    } else { box(t(x)) } } }
 // A variable the reader supplies: italic monospace.
 #let var(x) = context if _web() { html.elem("var", x) } else {
   box(text(font: mono-font, style: "italic", size: 0.88em, hyphenate: false, x)) }
