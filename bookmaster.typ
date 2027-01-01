@@ -41,18 +41,42 @@
 // ---------------------------------------------------------------- inline ---
 
 // A command, keyword or option as it is typed: bold monospace.
-// Both are boxed: a line must not break after the "--" of a long option.
-// A longer text in cmd (a message, say) may break at its spaces, so it does
-// not run over the margin; each word stays in a box of its own.
+// It is boxed: a line must not break after the "--" of a long option.
+// A longer text (a message, say) may break at its spaces, so it does not run
+// over the margin; each word stays in a box of its own.
+// A box wider than its column would wrap inside itself, and the text after it
+// would continue beside its first line.  So a text that does not fit breaks at
+// its spaces whatever its length, and a word that does not fit breaks after
+// "/" and "," and before "(" and "[".
+// The column is known only inside the box: the first box of each cmd that
+// could break leaves a mark there if something does not fit, and the next
+// layout pass reads it.  The mark does not depend on how the text is broken,
+// so the passes settle.
 // A line break in the source of the string counts as a blank, as in running
 // text; otherwise it would end up inside one of the words.
+#let _solid = regex("^[A-Za-z0-9_@#$.]*$")
+#let _part = regex("(\\[,|[/,(\\[])?[^/,(\\[]*[/,]*")
+#let _narrow() = query(<bm-narrow>).map(m => m.value)
 #let cmd(x) = {
   let x = if type(x) == str { x.replace(regex(" *\n *"), " ") } else { x }
   context if _web() { html.elem("code", attrs: (class: "cmd"), x) } else {
     let t(s) = text(font: mono-font, weight: "bold", size: 0.88em, hyphenate: false, s)
-    if type(x) == str and x.len() > 24 and x.contains(" ") {
-      x.split(" ").map(w => box(t(w))).join(t(" "))
-    } else { box(t(x)) } } }
+    if type(x) != str or x.match(_solid) != none { return box(t(x)) }
+    let me = here()
+    let whole = measure(t(x)).width
+    let mark = place(layout(size => if whole > size.width [#metadata((me, size.width)) <bm-narrow>]))
+    let hit = _narrow().find(m => m.first() == me)
+    let col = if hit == none { calc.inf * 1pt } else { hit.last() }
+    // The parts of a word, each with whether it may be boxed.
+    let parts(w) = if measure(t(w)).width <= col { ((w, true),) } else {
+      w.matches(_part).map(m => m.text).filter(p => p != "").map(p => (p, measure(t(p)).width <= col)) }
+    let set-word(w, mark: none) = parts(w).enumerate().map(((i, (p, fits))) => {
+      let mark = if i == 0 { mark }
+      if fits { box(mark + t(p)) } else { t(p) + if mark != none { box(mark) } } }).join()
+    if x.len() > 24 or whole > col {
+      let words = x.split(" ")
+      (set-word(words.first(), mark: mark), ..words.slice(1).map(w => set-word(w))).join(t(" "))
+    } else { box(mark + t(x)) } } }
 // A variable the reader supplies: italic monospace.
 #let var(x) = context if _web() { html.elem("var", x) } else {
   box(text(font: mono-font, style: "italic", size: 0.88em, hyphenate: false, x)) }
